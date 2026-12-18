@@ -1,171 +1,173 @@
-# Design: Paid Cards, Bilingual UI, and a Working Skills Challenge Box
+# Design: Age-Labeled IT Skill Cards — Collectible, Bilingual, Working
 
-Date: 2026-12-18
+Date: 2026-12-18 (revised after scope pivot to IT-skills / collectible cards)
 
 ## Intent & Why
 
-Skills Challenge Box is an educational gamification app: an admin generates QR
-cards, a student scans a card to unlock one of 10 skills, reads the skill, takes
-a quiz, and earns points/badges/streaks. Today everything is **free** — any card
-grants its skill — and several core paths are **broken** (the quiz crashes, card
-claiming crashes, one-time use is never enforced).
+Skills Challenge Box becomes a **kids' IT-learning card product**. A learner
+scans a card to unlock an **IT skill** (coding, system management, database
+management, and related topics), reads the skill, takes a quiz, and earns
+points/badges/streaks. Each skill is **tagged with a recommended age** so cards
+can be marketed/sold to the right age. Cards are a **paid product sold offline**
+(payment is intentionally deferred), and they are **collectible and
+transferable** — a card has one owner at a time, but ownership can change hands
+(admin reassign now; learner-to-learner selling once payments exist). Several
+core paths are currently **broken** and must be fixed.
 
-The owner wants to turn this into a **paid service** where **cards are a
-purchasable product**, make the whole thing **work end-to-end without issues**,
-prepare **proper printable QR cards** for each skill, and make the UI **pleasant
-for both Arabic and English** speakers. The "paid" money changes hands
-**offline** (no online checkout); the app's job is to enforce *paid once, used
-once* and to track what was sold/redeemed.
+## Locked Decisions (from the owner)
+
+- **Scope:** re-theme the existing card → skill → quiz flow to **age-specific IT
+  skills**; add an age attribute; make cards collectible/transferable. No
+  preschool "management" module (no classes/parents/attendance).
+- **Age:** a **label only** — each skill/card shows a recommended age; nothing is
+  age-gated, anyone can own any card.
+- **Ownership transfer:** **admin reassign + a "My Collection" view.** One owner
+  at a time; admin can transfer or clear a card's owner; each learner sees their
+  collection. Real buying/selling between users waits for payments.
+- **Payment:** skipped for now (prices are modeled, no checkout).
+- **Languages:** full **Arabic + English** toggle with RTL; translate
+  everything.
 
 ## Goals
 
-1. **Paid model — prepaid redeemable cards.** Each card carries a price and a
-   status lifecycle (`available → sold → redeemed`). An admin sets the price when
-   generating a batch. Cards are printed and sold/handed out offline. A student
-   **redeems** a card by scanning its QR; redemption binds the card to that one
-   student, awards points, and consumes the card.
-2. **Prevent storing / one-time QR.** Every card's serial is unique and
-   unguessable. A card can be redeemed **exactly once** and is bound to the first
-   redeemer; reuse, sharing, or re-scanning by anyone else is rejected. The
-   free-content back-door route is closed.
-3. **Make it work.** Fix every known bug so the full flow (login → redeem →
-   read → quiz → points/badges/streak) works and persists.
-4. **Printable QR cards.** A print-friendly, branded card design per skill —
-   skill icon/title (AR+EN), price, serial, and a real scannable QR — generated
-   from the admin dashboard and laid out for printing.
-5. **Bilingual UI (Arabic + English), toggle + full RTL.** A language switch on
-   every page; full right-to-left layout for Arabic; **all** text translated —
-   UI chrome, skill titles/descriptions, the full skill article pages, and every
-   quiz question/answer/explanation.
-6. **Pleasant UI.** A cohesive visual refresh that reads well in both directions.
+1. **IT skill content.** Replace the 10 soft-skills with 10 IT skills, each with
+   bilingual title/description/article, an icon, a **recommended-age label**, a
+   price, and a bilingual quiz.
+2. **Collectible, transferable cards.** Unique, unguessable serial per card;
+   exactly **one current owner** at a time; **not** permanently locked —
+   ownership can be transferred/cleared by an admin; a learner has a
+   **"My Collection"** page.
+3. **Prevent storing = non-duplicable.** A card can't be cloned/forged or used by
+   two people at once; the free content back-door route is removed. (This no
+   longer means "locked to the first scanner forever.")
+4. **Make it work.** Fix every known bug; the full flow logs in, scans/claims,
+   reads, quizzes, and persists points/badges/streaks.
+5. **Printable QR cards.** A print-friendly branded card per skill (bilingual
+   title, recommended age, price, serial, real scannable QR).
+6. **Bilingual UI + full RTL**, pleasant visual refresh reading well both ways.
 
 ## Non-Goals
 
-- No real payment gateway, online checkout, refunds, or currency conversion
-  (owner chose "skip payment"). The paid model is prepaid/offline.
-- No student self-signup; accounts stay admin-managed (as today).
-- No change to the deployment target (Flask + gunicorn on Render stays).
+- No real payment gateway / checkout / refunds (deferred).
+- No preschool management (children/classes/parents/attendance/reports).
+- No student self-signup; accounts stay admin-managed.
+- No age-gating of content (age is a label).
+- No deployment change (Flask + gunicorn on Render).
 
-## Anti-Goals (would make this a failure even if it "works")
+## Anti-Goals
 
 - Breaking the existing Supabase production data/schema.
-- Making the app unrunnable when Supabase isn't configured or reachable.
-- Any English-only regression, or an Arabic layout that leaks LTR artifacts.
-- A QR scheme that still lets one card unlock a skill for many people.
+- Making the app unrunnable without Supabase configured/reachable.
+- Any English-only regression or LTR leakage in Arabic/RTL.
+- A card that can unlock a skill for many people at once, or be duplicated.
 
 ## Constraints
 
-- This dev container **cannot reach Supabase** (egress proxy returns 502 for the
-  project host). Production (Render) can. So development/testing here must not
-  depend on outbound DB network.
-- Keep pure-Python dependencies so Render's `pip install` build stays simple
-  (avoid native/PIL builds). QR generation will use **`segno`** (pure-Python,
-  renders inline SVG — ideal for print and RTL).
-- Reuse the vendored `qr-scanner` JS library already in `static/js/`.
+- This dev container **cannot reach Supabase** (egress proxy 502). Production
+  (Render) can. Dev/testing here must not depend on outbound DB network.
+- Pure-Python deps only (keep Render build simple). QR via **`segno`** (inline
+  SVG). Reuse the vendored `qr-scanner` JS.
 
 ## Approaches Considered
 
-### Paid model (owner picked: **Prepaid redeemable cards**)
-- **A. Prepaid redeemable cards** *(chosen)* — price + status on each card, sold
-  offline, redeemed once by scan. Matches printable cards and the "prevent
-  storing" goal exactly; no checkout code.
-- B. Simulated in-app "Buy" — a fake checkout marking a card purchased. More
-  code; leans toward online selling the owner doesn't want yet.
-- C. Price labels only — metadata with no lifecycle. Doesn't really make it a
-  paid service.
-
 ### Data layer (my call — owner handed me the "how")
-- **A. Pluggable repository, SQLite for dev + Supabase for prod** *(chosen)* — a
-  single `Repository` interface with two implementations. The app auto-selects:
-  Supabase when `SUPABASE_URL/KEY` are set and reachable, else SQLite at
-  `data/app.db`. One schema, expressed as code/SQL for both. Lets me build and
-  **test everything in this container**, keeps production on Supabase, and makes
-  the app run out-of-the-box. Trade-off: one abstraction layer to maintain.
-- B. Supabase-only + allowlist the host here — would mutate live production data
-  during testing and is currently network-blocked. Rejected.
-- C. Revert to JSON files — abandons the production DB and concurrency safety.
-  Rejected.
+- **A. Pluggable repository: SQLite for dev + Supabase for prod** *(chosen)* —
+  one `Repository` interface, two backends; auto-select Supabase when
+  `SUPABASE_URL/KEY` are set and reachable, else SQLite at `data/app.db`. Runs
+  out-of-the-box; testable here; prod unchanged.
+- B. Supabase-only + allowlist host here — mutates prod during tests; blocked.
+- C. JSON files — loses the prod DB and concurrency. Rejected.
+
+### Ownership model
+- **A. Single current owner + admin transfer/clear + collection view** *(chosen,
+  per owner)*.
+- B. Learner-to-learner transfer now — deferred with payments.
+- C. Permanent binding — rejected: contradicts "collectible/sellable".
 
 ## The How (decided)
 
+### Proposed IT skills (age is a label; owner may edit names/ages/order)
+| code | Title (EN) | Icon | Rec. age |
+|------|------------|------|----------|
+| logic-sequencing | Logic & Sequencing | 🧩 | 4–6 |
+| block-coding | Block Coding (Scratch) | 🧱 | 6–8 |
+| typing-digital | Typing & Digital Literacy | ⌨️ | 6–9 |
+| internet-safety | Internet Safety | 🛡️ | 7–10 |
+| how-computers-work | How Computers Work | 🖥️ | 8–11 |
+| python-basics | Python Basics | 🐍 | 10–13 |
+| web-basics | Web Basics (HTML/CSS) | 🌐 | 10–13 |
+| intro-databases | Intro to Databases | 🗄️ | 11–14 |
+| database-management | Database Management | 🧮 | 12–15 |
+| system-management | System Management | ⚙️ | 12–15 |
+
+Each skill carries Arabic equivalents for title, description, full article, and
+quiz. (Covers coding, system management, database management, and core IT.)
+
 ### Data model
+**skills** (static content, in `data/skills_content.json`, EN+AR): code, title,
+desc, icon, `recommended_age` label, article body.
+
 **cards**
-- `id` TEXT PK — serial, format `SCB-<SKL>-<BBB>-<RRRRRR>`; random suffix widened
-  to 6 chars (unguessable → supports "prevent storing").
-- `skill_name` TEXT
-- `price` NUMERIC, `currency` TEXT (default configurable, e.g. `SAR`)
-- `status` TEXT in (`available`,`sold`,`redeemed`)
-- `holder_id` (nullable) — the student who redeemed it (single binding; replaces
-  the ambiguous `holder`/`holder_id` split in the current code)
-- `created_at`, `redeemed_at` (nullable)
+- `id` TEXT PK — serial `SCB-<SKL>-<BBB>-<RRRRRR>` (6-char random suffix,
+  unguessable).
+- `skill_name` TEXT, `price` NUMERIC, `currency` TEXT (default `SAR`).
+- `status` TEXT (`available`,`sold`,`owned`) — `owned` once a learner holds it.
+- `holder_id` (nullable) — **current** owner (transferable, clearable).
+- `created_at`, `acquired_at` (nullable).
 
-**users**
-- `id`, `username`, `password`, `role`
-- `scanned_skills` (array/JSON of redeemed serials) — **now actually persisted**
-- `points` INT, `badges` (JSON), `badges_earned` INT, `streak` INT,
-  `last_activity`, `skill_progress` (JSON: per-skill scanned/read/quiz_taken)
+**users**: `id, username, password, role`, `owned_cards` (JSON serial list —
+persisted), `points, badges (JSON), badges_earned, streak, last_activity,
+skill_progress (JSON)`.
 
-A migration provides these columns for both backends. For Supabase, migration SQL
-is written to `docs/` (and applied with the owner's go-ahead using the `.env`
-creds, or run by the owner); SQLite is created automatically from the same schema.
-
-### Paid / redemption flow
-- **Generate**: admin picks skill + count + **price** → cards created
-  `status=available`.
-- **Print**: a print route renders a sheet of branded cards (CSS `@media print`),
-  each with bilingual skill title, price, serial, and an inline-SVG QR encoding
-  the scan URL `/skills/<skill>/<serial>`.
-- **(Optional) Sold**: admin can mark cards `sold` for revenue tracking.
-- **Redeem (scan)**: student dashboard gets the QR scanner UI. On scan:
-  `available` → bind `holder_id`, set `redeemed`+`redeemed_at`, append serial to
-  the user's `scanned_skills`, award points. Already redeemed by **someone else**
-  → reject ("already used"). By the **same** student → just grant access. This is
-  the one-time-use enforcement.
-- **Access**: skill pages and quizzes are gated by `scanned_skills`. The
-  unauthenticated `/skills/<skill>.html` back-door route is removed.
-- **Paid framing in UI**: cards show price; admin dashboard shows revenue
-  (sum of sold/redeemed prices); student sees owned (purchased) skills.
+### Flows
+- **Generate (admin):** pick skill + count + **price** → cards `available`.
+- **Print (admin):** a print route renders a sheet of branded cards (CSS
+  `@media print`): bilingual title, recommended age, price, serial, inline-SVG QR
+  encoding `/skills/<skill>/<serial>`.
+- **Claim (scan):** student dashboard gets the **QR scanner**. Scanning an
+  `available` card sets `holder_id` to the scanner, `status=owned`, appends the
+  serial to the user's `owned_cards`, awards points. A card already owned by
+  **someone else** is rejected; by the **same** user → just opens the skill.
+- **Transfer (admin):** admin dashboard can reassign a card to another learner or
+  clear its owner (back to `available`) so it can be re-sold — this is the
+  "collectible/sellable, not lifetime" behavior.
+- **Collection (student):** a "My Collection" view listing owned cards/skills.
+- **Access:** skill pages + quizzes gated by `owned_cards`. The unauthenticated
+  `/skills/<skill>.html` back-door route is removed.
+- **Paid framing:** cards show price + age; admin sees revenue (sum of
+  sold/owned prices).
 
 ### Bilingual (AR/EN) + RTL
-- A light dict-based i18n: `i18n.py` with `EN`/`AR` string tables and a `t(key)`
-  helper exposed to Jinja; language in a cookie/session; `/lang/<code>` toggle;
-  `<html lang dir>` set per language; RTL handled with CSS logical properties and
-  `[dir=rtl]` overrides. A language switch lives in the header.
-- **Skill content** is extracted from the 10 bespoke templates into one
-  structured bilingual data file (`data/skills_content.json`, EN+AR per skill)
-  rendered by a single `skill.html` template — so the toggle works and content is
-  maintainable. (Replaces 10 hand-written skill templates.)
-- **Quizzes**: `questions.json` gains `*_ar` fields (name, description, each
-  question/options/explanation); `quiz.html` renders per active language.
-- I will write the Arabic for all UI, all 10 skill articles, and all 50 quiz
-  questions.
+- `i18n.py` with EN/AR string tables + a `t(key)` Jinja helper; language in a
+  cookie; `/lang/<code>` toggle; `<html lang dir>` per language; RTL via CSS
+  logical properties + `[dir=rtl]` overrides; a language switch in the header.
+- Skill content rendered from `data/skills_content.json` by **one `skill.html`
+  template** (replaces 10 bespoke templates).
+- `questions.json` gains `*_ar` fields; `quiz.html` renders per active language.
+- I write all Arabic (UI, 10 articles, all quizzes).
 
 ### Bug fixes rolled in
-- Define the data/questions path (removes `DATA_DIR` `NameError`).
-- Rewrite card validation/claim against `holder_id` (removes `card`/`holder`
-  `NameError`).
-- Persist `scanned_skills`, points, streak, badges, and `skill_progress`.
+- Define the data path (removes `DATA_DIR` NameError).
+- Rewrite claim/validation against `holder_id` (removes `card`/`holder`
+  NameError); unify card schema (no stray `holder`).
+- Persist `owned_cards`, points, streak, badges, `skill_progress`.
 - Remove the free back-door `/skills/<skill>.html` route.
-- Unify the card schema (one `holder_id`, no stray `holder`).
 
 ### Security (recommended, applied if low-risk)
-- Hash passwords with Werkzeug and a one-time migration of existing users. If
-  existing Supabase rows can't be safely migrated from here, keep current auth
-  and leave a clearly-marked TODO rather than lock anyone out.
+- Hash passwords (Werkzeug) with a one-time migration; if existing Supabase rows
+  can't be safely migrated from here, keep current auth with a marked TODO.
 
 ## Verification
-- App boots with no env/network (SQLite), serves `/`, login works.
-- Admin: generate priced batch, print sheet renders with scannable QR.
-- Student: scan a serial once → skill unlocks, points awarded, serial persisted;
-  scanning the same serial as a different student → rejected; back-door route
-  gone.
-- Quiz renders and scores; pass awards points; all persist across requests.
-- Language toggle flips every page to Arabic/RTL and back with no English leaks;
-  skill pages and quizzes show translated content.
+- Boots with no env/network (SQLite); `/` and login work.
+- Admin: generate priced batch; print sheet renders scannable QR; reassign/clear
+  a card's owner.
+- Student: scan once → skill unlocks, points awarded, serial persisted; same card
+  by another student rejected; "My Collection" lists owned skills; back-door gone.
+- Quiz renders/scores in both languages; pass awards points; all persists.
+- Language toggle flips every page AR/RTL ↔ EN with no English leaks.
 
 ## Left to the Builder
-- Final currency/default price values, the exact visual palette (a cohesive
-  refresh; may use the frontend-design skill), and Arabic copy wording.
-- Whether to also expose an admin "mark sold" button or infer revenue from
-  redemptions only (minor; builder's call, default: show both available +
-  redeemed revenue).
+- Final prices/currency values, exact palette (cohesive refresh; may use the
+  frontend-design skill), Arabic copy wording, and whether to surface an explicit
+  admin "mark sold" step vs. inferring revenue from owned cards (default: show
+  available + owned revenue).
