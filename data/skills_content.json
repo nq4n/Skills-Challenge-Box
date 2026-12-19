@@ -1,0 +1,402 @@
+[
+  {
+    "code": "logic-sequencing",
+    "icon": "🧩",
+    "recommended_age": "4–6",
+    "title": {
+      "en": "Logic & Sequencing",
+      "ar": "المنطق والتسلسل"
+    },
+    "desc": {
+      "en": "Put steps in the right order to reach a goal.",
+      "ar": "ترتيب الخطوات بالتسلسل الصحيح للوصول إلى الهدف."
+    },
+    "article": [
+      {
+        "type": "heading",
+        "en": "What is sequencing?",
+        "ar": "ما هو التسلسل؟"
+      },
+      {
+        "type": "para",
+        "en": "Sequencing means doing things step by step in the right order. Computers follow steps exactly, so the order matters a lot.",
+        "ar": "التسلسل يعني تنفيذ الأشياء خطوة بخطوة بالترتيب الصحيح. الحاسوب ينفذ الخطوات تمامًا كما هي، لذا فإن ترتيبها مهم جدًا."
+      },
+      {
+        "type": "bullets",
+        "items": {
+          "en": [
+            "Think about what comes first, next, and last.",
+            "Try the steps and check the result.",
+            "Fix the order if something goes wrong."
+          ],
+          "ar": [
+            "فكّر فيما يأتي أولًا ثم التالي ثم الأخير.",
+            "جرّب الخطوات وتحقق من النتيجة.",
+            "صحّح الترتيب إذا حدث خطأ."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "code": "block-coding",
+    "icon": "🧱",
+    "recommended_age": "6–8",
+    "title": {
+      "en": "Block Coding (Scratch)",
+      "ar": "البرمجة بالكتل (سكراتش)"
+    },
+    "desc": {
+      "en": "Snap blocks together to make characters move and react.",
+      "ar": "ركّب الكتل معًا لجعل الشخصيات تتحرك وتتفاعل."
+    },
+    "article": [
+      {
+        "type": "heading",
+        "en": "Coding with blocks",
+        "ar": "البرمجة باستخدام الكتل"
+      },
+      {
+        "type": "para",
+        "en": "Block coding lets you build programs by dragging colorful blocks instead of typing. Each block is one instruction.",
+        "ar": "تتيح البرمجة بالكتل بناء البرامج عبر سحب كتل ملوّنة بدلًا من الكتابة. كل كتلة تمثّل أمرًا واحدًا."
+      },
+      {
+        "type": "bullets",
+        "items": {
+          "en": [
+            "Drag blocks to tell a sprite what to do.",
+            "Join blocks to make a sequence.",
+            "Use loops to repeat actions."
+          ],
+          "ar": [
+            "اسحب الكتل لإخبار الشخصية بما تفعله.",
+            "صِل الكتل لتكوين تسلسل.",
+            "استخدم الحلقات لتكرار الأفعال."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "code": "typing-digital",
+    "icon": "⌨️",
+    "recommended_age": "6–9",
+    "title": {
+      "en": "Typing & Digital Literacy",
+      "ar": "الطباعة والمهارات الرقمية"
+    },
+    "desc": {
+      "en": "Use a keyboard well and move around a device with confidence.",
+      "ar": "استخدم لوحة المفاتيح بإتقان وتنقّل في الجهاز بثقة."
+    },
+    "article": [
+      {
+        "type": "heading",
+        "en": "Getting comfortable with devices",
+        "ar": "الاعتياد على الأجهزة"
+      },
+      {
+        "type": "para",
+        "en": "Digital literacy means using computers and tablets safely and well: typing, opening apps, and saving your work.",
+        "ar": "المهارات الرقمية تعني استخدام الحواسيب والأجهزة اللوحية بأمان وإتقان: الطباعة وفتح التطبيقات وحفظ عملك."
+      },
+      {
+        "type": "bullets",
+        "items": {
+          "en": [
+            "Rest fingers on the home row keys.",
+            "Look at the screen, not the keyboard.",
+            "Save your work often."
+          ],
+          "ar": [
+            "ضع أصابعك على صف الارتكاز.",
+            "انظر إلى الشاشة لا إلى لوحة المفاتيح.",
+            "احفظ عملك باستمرار."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "code": "internet-safety",
+    "icon": "🛡️",
+    "recommended_age": "7–10",
+    "title": {
+      "en": "Internet Safety",
+      "ar": "الأمان على الإنترنت"
+    },
+    "desc": {
+      "en": "Stay safe, kind, and private online.",
+      "ar": "ابقَ آمنًا ولطيفًا وخصوصيتك محفوظة على الإنترنت."
+    },
+    "article": [
+      {
+        "type": "heading",
+        "en": "Being safe online",
+        "ar": "البقاء آمنًا على الإنترنت"
+      },
+      {
+        "type": "para",
+        "en": "The internet is useful, but you must protect yourself. Keep personal details private and tell an adult if something feels wrong.",
+        "ar": "الإنترنت مفيد، لكن عليك حماية نفسك. احتفظ بمعلوماتك الشخصية سرية وأخبر شخصًا بالغًا إذا شعرت بأن شيئًا ما ليس صحيحًا."
+      },
+      {
+        "type": "bullets",
+        "items": {
+          "en": [
+            "Never share your name, address, or password.",
+            "Be kind and respectful to others.",
+            "Tell a trusted adult about anything scary."
+          ],
+          "ar": [
+            "لا تشارك اسمك أو عنوانك أو كلمة مرورك أبدًا.",
+            "كن لطيفًا ومحترمًا مع الآخرين.",
+            "أخبر شخصًا بالغًا موثوقًا بأي شيء مخيف."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "code": "how-computers-work",
+    "icon": "🖥️",
+    "recommended_age": "8–11",
+    "title": {
+      "en": "How Computers Work",
+      "ar": "كيف تعمل الحواسيب"
+    },
+    "desc": {
+      "en": "Discover the parts of a computer and what each one does.",
+      "ar": "اكتشف أجزاء الحاسوب ووظيفة كل جزء."
+    },
+    "article": [
+      {
+        "type": "heading",
+        "en": "Inside a computer",
+        "ar": "داخل الحاسوب"
+      },
+      {
+        "type": "para",
+        "en": "A computer takes input, processes it, and gives output. The CPU is the brain, memory holds data, and storage keeps it for later.",
+        "ar": "يأخذ الحاسوب مدخلات ويعالجها ثم يعطي مخرجات. المعالج هو العقل، والذاكرة تحتفظ بالبيانات، ووحدة التخزين تحفظها لوقت لاحق."
+      },
+      {
+        "type": "bullets",
+        "items": {
+          "en": [
+            "Input: keyboard, mouse, microphone.",
+            "Processing: the CPU does the work.",
+            "Output: screen, speakers, printer."
+          ],
+          "ar": [
+            "المدخلات: لوحة المفاتيح والفأرة والميكروفون.",
+            "المعالجة: المعالج ينفذ العمل.",
+            "المخرجات: الشاشة والسماعات والطابعة."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "code": "python-basics",
+    "icon": "🐍",
+    "recommended_age": "10–13",
+    "title": {
+      "en": "Python Basics",
+      "ar": "أساسيات بايثون"
+    },
+    "desc": {
+      "en": "Write your first real code with Python.",
+      "ar": "اكتب أول شيفرة حقيقية لك باستخدام بايثون."
+    },
+    "article": [
+      {
+        "type": "heading",
+        "en": "Starting with Python",
+        "ar": "البدء مع بايثون"
+      },
+      {
+        "type": "para",
+        "en": "Python is a friendly programming language. You store information in variables and use print() to show results on the screen.",
+        "ar": "بايثون لغة برمجة سهلة. تخزّن المعلومات في المتغيّرات وتستخدم print() لإظهار النتائج على الشاشة."
+      },
+      {
+        "type": "bullets",
+        "items": {
+          "en": [
+            "Variables store values, like name = 'Sara'.",
+            "print() displays text and numbers.",
+            "Indentation groups lines that belong together."
+          ],
+          "ar": [
+            "المتغيّرات تخزّن القيم، مثل name = 'Sara'.",
+            "الدالة print() تعرض النصوص والأرقام.",
+            "المسافة البادئة تجمع الأسطر المرتبطة معًا."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "code": "web-basics",
+    "icon": "🌐",
+    "recommended_age": "10–13",
+    "title": {
+      "en": "Web Basics (HTML/CSS)",
+      "ar": "أساسيات الويب (HTML/CSS)"
+    },
+    "desc": {
+      "en": "Build and style your first web page.",
+      "ar": "ابنِ وصمّم أول صفحة ويب لك."
+    },
+    "article": [
+      {
+        "type": "heading",
+        "en": "Pages and style",
+        "ar": "الصفحات والتنسيق"
+      },
+      {
+        "type": "para",
+        "en": "HTML describes the content of a web page, and CSS decides how it looks. Together they make the pages you visit every day.",
+        "ar": "لغة HTML تصف محتوى صفحة الويب، وCSS تحدّد شكلها. ومعًا تصنعان الصفحات التي تزورها كل يوم."
+      },
+      {
+        "type": "bullets",
+        "items": {
+          "en": [
+            "HTML tags mark headings, text, and images.",
+            "CSS sets colors, sizes, and layout.",
+            "A browser reads both and draws the page."
+          ],
+          "ar": [
+            "وسوم HTML تحدّد العناوين والنصوص والصور.",
+            "CSS تضبط الألوان والأحجام والتخطيط.",
+            "المتصفّح يقرأ الاثنين ويرسم الصفحة."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "code": "intro-databases",
+    "icon": "🗄️",
+    "recommended_age": "11–14",
+    "title": {
+      "en": "Intro to Databases",
+      "ar": "مقدمة في قواعد البيانات"
+    },
+    "desc": {
+      "en": "Learn how information is stored in tables.",
+      "ar": "تعرّف على كيفية تخزين المعلومات في جداول."
+    },
+    "article": [
+      {
+        "type": "heading",
+        "en": "What is a database?",
+        "ar": "ما هي قاعدة البيانات؟"
+      },
+      {
+        "type": "para",
+        "en": "A database stores information in tables made of rows and columns, so it can be found and updated quickly and reliably.",
+        "ar": "تخزّن قاعدة البيانات المعلومات في جداول مكوّنة من صفوف وأعمدة، بحيث يمكن إيجادها وتحديثها بسرعة وموثوقية."
+      },
+      {
+        "type": "bullets",
+        "items": {
+          "en": [
+            "A table holds one kind of thing (e.g. students).",
+            "Each row is one record.",
+            "Each column is one field, like name or age."
+          ],
+          "ar": [
+            "الجدول يحفظ نوعًا واحدًا من الأشياء (مثل الطلاب).",
+            "كل صف يمثّل سجلًا واحدًا.",
+            "كل عمود يمثّل حقلًا واحدًا، مثل الاسم أو العمر."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "code": "database-management",
+    "icon": "🧮",
+    "recommended_age": "12–15",
+    "title": {
+      "en": "Database Management",
+      "ar": "إدارة قواعد البيانات"
+    },
+    "desc": {
+      "en": "Query and care for data with SQL.",
+      "ar": "استعلم عن البيانات واعتنِ بها باستخدام SQL."
+    },
+    "article": [
+      {
+        "type": "heading",
+        "en": "Working with data",
+        "ar": "التعامل مع البيانات"
+      },
+      {
+        "type": "para",
+        "en": "Database management means adding, reading, updating, and deleting data safely. SQL is the language used to ask the database questions.",
+        "ar": "إدارة قواعد البيانات تعني إضافة البيانات وقراءتها وتحديثها وحذفها بأمان. وSQL هي اللغة المستخدمة لطرح الأسئلة على قاعدة البيانات."
+      },
+      {
+        "type": "bullets",
+        "items": {
+          "en": [
+            "SELECT reads data from a table.",
+            "INSERT, UPDATE, DELETE change data.",
+            "Back up data to keep it safe."
+          ],
+          "ar": [
+            "تقرأ SELECT البيانات من الجدول.",
+            "تغيّر INSERT وUPDATE وDELETE البيانات.",
+            "انسخ البيانات احتياطيًا للحفاظ عليها."
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "code": "system-management",
+    "icon": "⚙️",
+    "recommended_age": "12–15",
+    "title": {
+      "en": "System Management",
+      "ar": "إدارة الأنظمة"
+    },
+    "desc": {
+      "en": "Keep computers and accounts running smoothly.",
+      "ar": "حافظ على عمل الحواسيب والحسابات بسلاسة."
+    },
+    "article": [
+      {
+        "type": "heading",
+        "en": "Looking after systems",
+        "ar": "العناية بالأنظمة"
+      },
+      {
+        "type": "para",
+        "en": "System management is the work of keeping computers healthy: updating software, managing users, and watching that everything runs well.",
+        "ar": "إدارة الأنظمة هي العمل على إبقاء الحواسيب سليمة: تحديث البرامج وإدارة المستخدمين ومراقبة أن كل شيء يعمل جيدًا."
+      },
+      {
+        "type": "bullets",
+        "items": {
+          "en": [
+            "Install updates to fix problems and stay secure.",
+            "Give each user the right permissions.",
+            "Monitor and back up important files."
+          ],
+          "ar": [
+            "ثبّت التحديثات لإصلاح المشكلات والبقاء آمنًا.",
+            "امنح كل مستخدم الصلاحيات المناسبة.",
+            "راقِب الملفات المهمة وانسخها احتياطيًا."
+          ]
+        }
+      }
+    ]
+  }
+]

@@ -1,25 +1,76 @@
-# Skills Challenge Box — Demo (Flask + HTML/CSS/JS)
+# Skills Challenge Box — IT Skill Cards (Flask)
 
-Style-only demo of the QR → Skill → Quiz → Result flow. No real DB/auth yet.
+A bilingual (العربية / English) web app for selling **age-labeled IT-skill
+cards** to young learners. Each card has a **unique QR code** and a **price**.
+A learner scans a card to claim it, reads the bilingual skill lesson, and takes
+a quiz to earn points, badges, and streaks. Cards are **collectible and
+transferable** — one owner at a time, re-assignable by an admin — and payment is
+handled **offline** (no online checkout yet).
 
-## Run
+## Features
+
+- 10 IT skills (coding, databases, system management, and more), each tagged
+  with a recommended age, in Arabic and English.
+- Unique, single-use QR cards; one owner at a time; admin transfer / clear.
+- Printable, branded QR card sheets per skill.
+- Full Arabic + English UI with a language toggle and right-to-left layout.
+- Points, badges, and daily streaks.
+
+## Run locally (no database needed)
+
 ```bash
-cd skills_challenge_box
 python -m venv .venv
-. .venv/bin/activate  # Windows: .venv\Scripts\activate
+. .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python app.py  # then open http://127.0.0.1:5000
+python app.py                   # http://127.0.0.1:5000
 ```
 
-## Try it
-- Home: `/`
-- Switch user:
-  - `/login/admin`
-  - `/login/student_1`
-  - `/login/student_2`
-- Dashboard: `/dashboard`
-- Example skill via QR URL: `/skill/communication/COMM-0001-A1B2`
+With no `SUPABASE_*` environment variables, the app uses a local **SQLite**
+database at `data/app.db` (created automatically). Seed an admin + a student to
+log in, e.g.:
 
-## Notes
-- All “one-time scan”, points, and badges are simulated.
-- Clear TODOs indicate where MySQL integration will go later.
+```bash
+python -c "from db import get_repo; r=get_repo(); \
+r.upsert_user({'username':'admin','password':'adminpass','role':'admin'}); \
+r.upsert_user({'username':'student_1','password':'pw1','role':'student'})"
+```
+
+## Run against Supabase (production)
+
+Set the environment variables and the app switches to the Supabase backend
+automatically:
+
+```bash
+export SUPABASE_URL=...        # or put them in .env
+export SUPABASE_KEY=...
+```
+
+Apply the schema once in the Supabase SQL editor:
+
+```
+docs/supabase_migration.sql
+```
+
+Deployment uses `gunicorn app:app` (see `build.sh`).
+
+## Currency
+
+Prices default to **Omani rial (OMR)**, shown with **3 decimal places**
+(e.g. `OMR 2.500`).
+
+## Tests
+
+```bash
+pytest
+```
+
+## Architecture
+
+- `db/` — pluggable `Repository` (`SqliteRepo` for dev, `SupabaseRepo` for prod).
+- `skills.py` + `data/skills_content.json` — bilingual skill content.
+- `data/questions.json` — bilingual quizzes.
+- `i18n.py` — AR/EN strings + RTL helpers.
+- `utils/` — card serial generator, OMR money formatting, QR (SVG) generation.
+- `app.py` — Flask app factory and routes.
+
+Design and plan docs live in `docs/superpowers/`.

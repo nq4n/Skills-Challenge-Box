@@ -1,33 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang }}" dir="{{ dir }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Skills Challenge Box</title>
-  <link rel="stylesheet" href="/static/css/styles.css">
+  <title>{{ t('brand') }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
 </head>
 <body>
   <header class="nav">
     <div class="nav-container">
-      <div class="nav-left">
-        <a class="brand" href="{{ url_for('student_dashboard') if session.get('role') == 'student' else url_for('admin_dashboard') if session.get('role') == 'admin' else url_for('index') }}">
-          <span class="brand-icon">🎯</span>
-          <span class="brand-text">Skills Challenge Box</span>
-        </a>
-      </div>
+      <a class="brand" href="{{ url_for('student_dashboard') if session.get('role') == 'student' else url_for('admin_dashboard') if session.get('role') == 'admin' else url_for('index') }}">
+        <span class="brand-icon">🎯</span>
+        <span class="brand-text">{{ t('brand') }}</span>
+      </a>
       <div class="nav-right">
+        <span class="lang-switch">
+          <a href="{{ url_for('set_lang', code='en') }}" class="{{ 'active' if lang == 'en' }}">EN</a>
+          <span class="sep">·</span>
+          <a href="{{ url_for('set_lang', code='ar') }}" class="{{ 'active' if lang == 'ar' }}">عربي</a>
+        </span>
         {% if session.get('user') %}
           <span class="user-info">{{ session.get('user') }}</span>
-          <a href="{{ url_for('logout') }}" class="logout-btn">
-            <span class="logout-text">Logout</span>
-            <span class="logout-icon">→</span>
-          </a>
+          <a href="{{ url_for('logout') }}" class="btn ghost small">{{ t('logout') }}</a>
         {% else %}
-          <a href="/" class="login-link">Login</a>
+          <a href="{{ url_for('index') }}" class="btn ghost small">{{ t('login') }}</a>
         {% endif %}
       </div>
     </div>
   </header>
-  {% block content %}{% endblock %}
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>

@@ -2,3 +2,5 @@ Flask>=3.0
 supabase>=2.0
 gunicorn>=21.2.0
 python-dotenv>=1.0.0
+segno>=1.6
+pytest>=8.0
