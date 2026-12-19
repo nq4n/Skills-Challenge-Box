@@ -224,13 +224,55 @@ def create_app(repo=None):
             c["qr"] = qr_svg(scan_url, scale=4)
         return render_template("print_cards.html", skill=skill, cards=cards, lang=_lang())
 
+    @app.route("/lang/<code>")
+    def set_lang(code):
+        code = resolve_lang(code)
+        resp = redirect(request.referrer or url_for("index"))
+        resp.set_cookie("lang", code, max_age=60 * 60 * 24 * 365)
+        return resp
+
     @app.route("/student")
     def student_dashboard():
-        # View wiring completed in Task 10; minimal here.
         user = _current_user()
         if not user or user["role"] != "student":
             return redirect(url_for("index"))
-        return "student"
+        repo = _repo()
+
+        # Streak + badges (persisted — previously only computed).
+        today = datetime.now().date()
+        streak = user.get("streak") or 0
+        last = user.get("last_activity")
+        if last:
+            try:
+                last_d = datetime.strptime(last, "%Y-%m-%d").date()
+                delta = (today - last_d).days
+                streak = streak or 1 if delta == 0 else streak + 1 if delta == 1 else 1
+            except ValueError:
+                streak = streak or 1
+        else:
+            streak = 1
+        points = user.get("points") or 0
+        badges_earned = points // 50
+        badges = [f"Badge {i + 1}" for i in range(badges_earned)]
+        repo.update_user(user["username"], {
+            "last_activity": today.strftime("%Y-%m-%d"),
+            "streak": streak, "badges_earned": badges_earned, "badges": badges,
+        })
+
+        # Collection: one entry per owned card.
+        collection = []
+        for serial in user.get("owned_cards") or []:
+            card = repo.get_card(serial)
+            if not card:
+                continue
+            skill = get_skill(card["skill_name"])
+            collection.append({"serial": serial, "card": card, "skill": skill})
+
+        return render_template(
+            "student_dashboard.html",
+            username=user["username"], points=points, streak=streak,
+            badges=badges_earned, collection=collection, lang=_lang(),
+        )
 
     @app.route("/skills/<skill_name>")
     @app.route("/skills/<skill_name>/<serial>")

@@ -170,3 +170,36 @@ def test_print_route_renders_qr(client):
     body = r.get_data(as_text=True)
     assert "<svg" in body.lower()
     assert "OMR 2.500" in body
+
+
+# --- Task 10: language toggle, collection, rendering ----------------------
+def test_lang_toggle_sets_cookie(client):
+    r = client.get("/lang/ar")
+    assert r.status_code == 302
+    assert "lang=ar" in r.headers.get("Set-Cookie", "")
+    client.set_cookie("lang", "ar")
+    home = client.get("/")
+    body = home.get_data(as_text=True)
+    assert 'dir="rtl"' in body and 'lang="ar"' in body
+
+
+def test_collection_lists_owned(client):
+    _login(client, "student_1", "pw1")
+    client.get("/api/validate_card?serial=SCB-PYT-001-AAA111&skill=python-basics")
+    r = client.get("/student")
+    assert r.status_code == 200
+    assert "Python Basics" in r.get_data(as_text=True)
+
+
+def test_pages_render_both_langs(client):
+    assert client.get("/").status_code == 200
+    _login(client, "student_1", "pw1")
+    assert client.get("/student").status_code == 200
+    client.set_cookie("lang", "ar")
+    assert client.get("/student").status_code == 200
+    client.get("/logout")
+    client.set_cookie("lang", "en")
+    _login(client, "admin", "adminpass")
+    assert client.get("/admin").status_code == 200
+    client.set_cookie("lang", "ar")
+    assert client.get("/admin").status_code == 200
