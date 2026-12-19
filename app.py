@@ -12,6 +12,9 @@ from werkzeug.security import check_password_hash
 from db import get_repo
 from skills import load_skills, get_skill
 from i18n import t as _t, resolve_lang, dir_for
+from utils.card_generator import batch_generate_cards
+from utils.money import format_price
+from utils.qr import qr_svg
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -99,6 +102,8 @@ def create_app(repo=None):
     app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
     app.config["REPO"] = repo if repo is not None else get_repo()
 
+    app.jinja_env.globals["format_price"] = format_price
+
     @app.context_processor
     def inject_i18n():
         lang = _lang()
@@ -131,10 +136,93 @@ def create_app(repo=None):
 
     @app.route("/admin")
     def admin_dashboard():
-        # Fully implemented in Task 9; placeholder keeps the endpoint stable.
         if session.get("role") != "admin":
             return redirect(url_for("index"))
-        return "admin"
+        repo = _repo()
+        cards = repo.list_cards()
+        users = repo.list_users()
+        users_by_id = {u["id"]: u for u in users}
+        for c in cards:
+            holder = users_by_id.get(c.get("holder_id"))
+            c["holder_name"] = holder["username"] if holder else None
+        revenue = sum(float(c["price"] or 0) for c in cards if c["status"] in ("sold", "owned"))
+        revenue_str = format_price(revenue, "OMR")
+        return render_template(
+            "admin_dashboard.html",
+            cards=cards, users=users, skills=load_skills(),
+            revenue=revenue_str,
+            lang=_lang(),
+        )
+
+    @app.route("/admin/generate", methods=["POST"])
+    def admin_generate():
+        if session.get("role") != "admin":
+            return redirect(url_for("index"))
+        skill = request.form.get("skill")
+        count = int(request.form.get("count", 5))
+        price = float(request.form.get("price", 0) or 0)
+        new_cards = batch_generate_cards(skill, count=count, price=price, currency="OMR")
+        _repo().insert_cards(new_cards)
+        flash(f"Generated {len(new_cards)} cards.", "success")
+        return redirect(url_for("admin_dashboard"))
+
+    @app.route("/admin/transfer", methods=["POST"])
+    def admin_transfer():
+        if session.get("role") != "admin":
+            return redirect(url_for("index"))
+        repo = _repo()
+        serial = request.form.get("serial")
+        target = (request.form.get("target") or "").strip()
+        card = repo.get_card(serial)
+        if not card:
+            flash(_t("card_invalid", _lang()), "error")
+            return redirect(url_for("admin_dashboard"))
+        prev_holder_id = card.get("holder_id")
+
+        def _remove_serial(user_id):
+            if user_id is None:
+                return
+            u = repo.get_user_by_id(user_id)
+            if u and serial in (u.get("owned_cards") or []):
+                repo.update_user(u["username"],
+                                 {"owned_cards": [s for s in u["owned_cards"] if s != serial]})
+
+        if not target:
+            repo.update_card(serial, {"holder_id": None, "status": "available", "acquired_at": None})
+            _remove_serial(prev_holder_id)
+            flash("Owner cleared.", "success")
+            return redirect(url_for("admin_dashboard"))
+
+        target_user = repo.get_user(target)
+        if not target_user:
+            flash("Target user not found.", "error")
+            return redirect(url_for("admin_dashboard"))
+        repo.update_card(serial, {
+            "holder_id": target_user["id"], "status": "owned",
+            "acquired_at": datetime.now(timezone.utc).isoformat(),
+        })
+        owned = list(target_user.get("owned_cards") or [])
+        if serial not in owned:
+            owned.append(serial)
+        repo.update_user(target_user["username"], {"owned_cards": owned})
+        if prev_holder_id is not None and prev_holder_id != target_user["id"]:
+            _remove_serial(prev_holder_id)
+        flash("Card transferred.", "success")
+        return redirect(url_for("admin_dashboard"))
+
+    @app.route("/admin/print")
+    def admin_print():
+        if session.get("role") != "admin":
+            return redirect(url_for("index"))
+        code = request.args.get("skill")
+        skill = get_skill(code)
+        if not skill:
+            abort(404)
+        cards = [c for c in _repo().list_cards() if c["skill_name"] == code]
+        for c in cards:
+            scan_url = url_for("student_skill", skill_name=code, serial=c["id"], _external=True)
+            c["qr"] = qr_svg(scan_url, scale=4)
+        return render_template("print_cards.html", skill=skill, cards=cards, lang=_lang())
 
     @app.route("/student")
     def student_dashboard():

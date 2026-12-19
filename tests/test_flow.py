@@ -126,3 +126,47 @@ def test_quiz_bilingual_render(client):
     client.set_cookie("lang", "ar")
     r = client.get("/quiz/python-basics")
     assert "ماذا تفعل" in r.get_data(as_text=True)  # Arabic question text present
+
+
+# --- Task 9: admin generate / transfer / print ----------------------------
+SERIAL = "SCB-PYT-001-AAA111"
+
+
+def test_generate_creates_priced_cards(client, seeded):
+    _login(client, "admin", "adminpass")
+    client.post("/admin/generate", data={"skill": "web-basics", "count": "3", "price": "1.5"})
+    cards = [c for c in seeded.list_cards() if c["skill_name"] == "web-basics"]
+    assert len(cards) == 3
+    assert all(c["status"] == "available" and c["price"] == 1.5 for c in cards)
+
+
+def test_transfer_changes_holder(client, seeded):
+    _login(client, "student_1", "pw1")
+    client.get(f"/api/validate_card?serial={SERIAL}&skill=python-basics")
+    client.get("/logout")
+    _login(client, "admin", "adminpass")
+    client.post("/admin/transfer", data={"serial": SERIAL, "target": "student_2"})
+    s2 = seeded.get_user("student_2")
+    assert seeded.get_card(SERIAL)["holder_id"] == s2["id"]
+    assert SERIAL in s2["owned_cards"]
+    assert SERIAL not in seeded.get_user("student_1")["owned_cards"]
+
+
+def test_clear_owner_returns_available(client, seeded):
+    _login(client, "student_1", "pw1")
+    client.get(f"/api/validate_card?serial={SERIAL}&skill=python-basics")
+    client.get("/logout")
+    _login(client, "admin", "adminpass")
+    client.post("/admin/transfer", data={"serial": SERIAL, "target": ""})
+    card = seeded.get_card(SERIAL)
+    assert card["status"] == "available" and card["holder_id"] is None
+    assert SERIAL not in seeded.get_user("student_1")["owned_cards"]
+
+
+def test_print_route_renders_qr(client):
+    _login(client, "admin", "adminpass")
+    r = client.get("/admin/print?skill=python-basics")
+    assert r.status_code == 200
+    body = r.get_data(as_text=True)
+    assert "<svg" in body.lower()
+    assert "OMR 2.500" in body
