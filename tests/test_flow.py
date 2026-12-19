@@ -74,3 +74,55 @@ def test_same_user_rescan_no_double_points(client, seeded):
     r = client.get("/api/validate_card?serial=SCB-PYT-001-AAA111&skill=python-basics")
     assert r.get_json()["status"] == "already_yours"
     assert seeded.get_user("student_1")["points"] == 10
+
+
+# --- Task 8: access control, rendering, back-door --------------------------
+import json
+import os
+
+_QPATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "questions.json")
+
+
+def _all_correct_answers(skill):
+    with open(_QPATH, encoding="utf-8") as f:
+        quiz = json.load(f)[skill]
+    return {str(i): q["correct"] for i, q in enumerate(quiz["questions"])}
+
+
+def test_skill_denied_without_ownership(client):
+    _login(client, "student_1", "pw1")
+    r = client.get("/skills/python-basics")
+    body = r.get_data(as_text=True)
+    assert "Access denied" in body
+    assert "Starting with Python" not in body
+
+
+def test_skill_allowed_with_ownership(client):
+    _login(client, "student_1", "pw1")
+    client.get("/api/validate_card?serial=SCB-PYT-001-AAA111&skill=python-basics")
+    r = client.get("/skills/python-basics")
+    assert r.status_code == 200
+    assert "Starting with Python" in r.get_data(as_text=True)
+
+
+def test_backdoor_removed(client):
+    _login(client, "student_1", "pw1")
+    assert client.get("/skills/python-basics.html").status_code == 404
+
+
+def test_quiz_score_and_points(client, seeded):
+    _login(client, "student_1", "pw1")
+    client.get("/api/validate_card?serial=SCB-PYT-001-AAA111&skill=python-basics")
+    r = client.post("/submit_quiz/python-basics",
+                    json={"answers": _all_correct_answers("python-basics")})
+    data = r.get_json()
+    assert data["passed"] is True
+    assert seeded.get_user("student_1")["points"] == 30  # 10 claim + 20 quiz
+
+
+def test_quiz_bilingual_render(client):
+    _login(client, "student_1", "pw1")
+    client.get("/api/validate_card?serial=SCB-PYT-001-AAA111&skill=python-basics")
+    client.set_cookie("lang", "ar")
+    r = client.get("/quiz/python-basics")
+    assert "ماذا تفعل" in r.get_data(as_text=True)  # Arabic question text present

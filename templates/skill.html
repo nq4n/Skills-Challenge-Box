@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container">
+  <div class="skill-hero card">
+    <div class="icon big">{{ skill.icon }}</div>
+    <div class="skill-hero-text">
+      <h2>{{ skill.title[lang] }}</h2>
+      <p class="muted">{{ skill.desc[lang] }}</p>
+      <p class="age-tag">{{ t('recommended_age') }}: {{ skill.recommended_age }}</p>
+    </div>
+    <a class="btn primary" href="{{ url_for('quiz', skill_name=skill.code) }}">{{ t('start_quiz') }}</a>
+  </div>
+
+  <div class="card">
+    <h3>{{ t('about_this_skill') }}</h3>
+    {% for b in skill.article %}
+      {% if b.type == 'heading' %}
+        <h4>{{ b[lang] }}</h4>
+      {% elif b.type == 'para' %}
+        <p>{{ b[lang] }}</p>
+      {% elif b.type == 'ordered' %}
+        <ol class="bullets">{% for item in b['items'][lang] %}<li>{{ item }}</li>{% endfor %}</ol>
+      {% elif b.type == 'bullets' %}
+        <ul class="bullets">{% for item in b['items'][lang] %}<li>{{ item }}</li>{% endfor %}</ul>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <a class="btn ghost" href="{{ url_for('student_dashboard') }}">{{ t('back_to_dashboard') }}</a>
+</div>
+{% endblock %}

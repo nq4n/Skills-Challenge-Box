@@ -1,7 +1,9 @@
+import json
 import os
 from datetime import datetime, timezone
 
 from flask import (
+    abort,
     Flask, render_template, request, redirect, url_for, session, flash, jsonify,
     current_app,
 )
@@ -42,6 +44,11 @@ def _check_password(stored, given):
     if stored.startswith(("pbkdf2:", "scrypt:", "argon2")):
         return check_password_hash(stored, given)
     return stored == given
+
+
+def _load_quizzes():
+    with open(os.path.join(DATA_DIR, "questions.json"), "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
 def _owned_skill_codes(user):
@@ -92,6 +99,11 @@ def create_app(repo=None):
     app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
     app.config["REPO"] = repo if repo is not None else get_repo()
 
+    @app.context_processor
+    def inject_i18n():
+        lang = _lang()
+        return {"lang": lang, "dir": dir_for(lang), "t": lambda key: _t(key, lang)}
+
     @app.route("/")
     def index():
         return render_template("login.html")
@@ -135,27 +147,68 @@ def create_app(repo=None):
     @app.route("/skills/<skill_name>")
     @app.route("/skills/<skill_name>/<serial>")
     def student_skill(skill_name, serial=None):
-        # Rendering + access control completed in Task 8; claiming here.
         user = _current_user()
         if not user or user["role"] != "student":
             return redirect(url_for("index"))
         if serial:
             status, key = claim_card(user, serial)
             flash(_t(key, _lang()), "success" if status in ("ok", "already_yours") else "error")
-            return redirect(url_for("student_dashboard"))
-        return redirect(url_for("student_dashboard"))
+            return redirect(url_for("student_skill", skill_name=skill_name))
+        skill = get_skill(skill_name)
+        if not skill:
+            abort(404)
+        user = _repo().get_user(user["username"])  # refresh ownership
+        if skill_name not in _owned_skill_codes(user):
+            return render_template("access_denied.html", skill_title=skill["title"][_lang()]), 403
+        return render_template("skill.html", skill=skill)
 
     @app.route("/quiz/<skill_name>")
     def quiz(skill_name):
-        # Rendering completed in Task 8.
-        if not session.get("user"):
+        user = _current_user()
+        if not user or user["role"] != "student":
             return redirect(url_for("index"))
-        return redirect(url_for("student_dashboard"))
+        quizzes = _load_quizzes()
+        if skill_name not in quizzes:
+            abort(404)
+        if skill_name not in _owned_skill_codes(user):
+            title = get_skill(skill_name)["title"][_lang()] if get_skill(skill_name) else skill_name
+            return render_template("access_denied.html", skill_title=title), 403
+        return render_template("quiz.html", skill_name=skill_name, quiz=quizzes[skill_name])
 
     @app.route("/submit_quiz/<skill_name>", methods=["POST"])
     def submit_quiz(skill_name):
-        # Scoring completed in Task 8.
-        return jsonify({"error": "not implemented"}), 501
+        user = _current_user()
+        if not user or user["role"] != "student":
+            return jsonify({"error": "Authentication required"}), 403
+        quizzes = _load_quizzes()
+        if skill_name not in quizzes:
+            return jsonify({"error": "Quiz not found"}), 404
+        questions = quizzes[skill_name]["questions"]
+        answers = (request.get_json(silent=True) or {}).get("answers", {})
+        score = sum(
+            1 for i, q in enumerate(questions)
+            if str(i) in answers and answers[str(i)] == q["correct"]
+        )
+        total = len(questions)
+        percentage = (score / total) * 100 if total else 0
+        passed = percentage >= QUIZ_PASS_PCT
+
+        progress = dict(user.get("skill_progress") or {})
+        entry = dict(progress.get(skill_name) or {})
+        first_pass = passed and not entry.get("quiz_taken")
+        points_earned = POINTS_PER_QUIZ if first_pass else 0
+        if passed:
+            entry["quiz_taken"] = True
+        progress[skill_name] = entry
+        fields = {"skill_progress": progress}
+        if points_earned:
+            fields["points"] = (user.get("points") or 0) + points_earned
+        _repo().update_user(user["username"], fields)
+
+        return jsonify({
+            "score": score, "total": total, "percentage": percentage,
+            "passed": passed, "points_earned": points_earned,
+        })
 
     @app.route("/api/validate_card")
     def api_validate_card():
