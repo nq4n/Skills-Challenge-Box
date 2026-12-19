@@ -120,6 +120,14 @@ def test_quiz_score_and_points(client, seeded):
     assert seeded.get_user("student_1")["points"] == 30  # 10 claim + 20 quiz
 
 
+def test_submit_quiz_requires_ownership(client, seeded):
+    _login(client, "student_1", "pw1")  # owns nothing
+    r = client.post("/submit_quiz/python-basics",
+                    json={"answers": _all_correct_answers("python-basics")})
+    assert r.status_code == 403
+    assert seeded.get_user("student_1")["points"] == 0
+
+
 def test_quiz_bilingual_render(client):
     _login(client, "student_1", "pw1")
     client.get("/api/validate_card?serial=SCB-PYT-001-AAA111&skill=python-basics")

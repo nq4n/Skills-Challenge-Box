@@ -313,6 +313,8 @@ def create_app(repo=None):
         quizzes = _load_quizzes()
         if skill_name not in quizzes:
             return jsonify({"error": "Quiz not found"}), 404
+        if skill_name not in _owned_skill_codes(user):
+            return jsonify({"error": "You do not own this skill."}), 403
         questions = quizzes[skill_name]["questions"]
         answers = (request.get_json(silent=True) or {}).get("answers", {})
         score = sum(
