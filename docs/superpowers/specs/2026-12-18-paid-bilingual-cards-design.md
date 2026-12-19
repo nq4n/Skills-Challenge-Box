@@ -110,7 +110,8 @@ desc, icon, `recommended_age` label, article body.
 **cards**
 - `id` TEXT PK — serial `SCB-<SKL>-<BBB>-<RRRRRR>` (6-char random suffix,
   unguessable).
-- `skill_name` TEXT, `price` NUMERIC, `currency` TEXT (default `SAR`).
+- `skill_name` TEXT, `price` NUMERIC, `currency` TEXT (default `OMR`). Omani
+  rial is shown with **3 decimal places** (e.g. `OMR 2.500`).
 - `status` TEXT (`available`,`sold`,`owned`) — `owned` once a learner holds it.
 - `holder_id` (nullable) — **current** owner (transferable, clearable).
 - `created_at`, `acquired_at` (nullable).
