@@ -8,3 +8,8 @@ venv/
 # Python cache
 __pycache__/
 *.pyc
+# Dev/test artifacts
+.superpowers/
+.pytest_cache/
+data/app.db
+*.db
